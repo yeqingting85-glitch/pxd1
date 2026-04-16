@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>一份假Offer，让你背上数万贷款 | 培训贷警示录</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 仅加载 ECharts 核心库，采用稳定的 jsdelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ================= 核心样式重置与自定义 ================= */
+        body { margin: 0; padding: 0; background-color: #111216; color: #e5e5e5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 修复动画：使用原生 CSS 确保动画100%生效 */
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-bubble { animation: slideUpFade 0.3s ease-out forwards; }
+        
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+        .animate-glitch { animation: glitch 0.3s linear infinite; }
+
+        /* 聊天气泡样式 (精确复刻 BOSS 直聘暗色模式) */
+        .msg-hr { 
+            background: #24252a; color: #ffffff; 
+            border-radius: 4px 16px 16px 16px; 
+            padding: 12px 16px; max-width: 80%; 
+            width: fit-content; word-break: break-word; line-height: 1.5; font-size: 15px; 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .msg-me { 
+            background: #00bebd; color: #ffffff; 
+            border-radius: 16px 4px 16px 16px; 
+            padding: 12px 16px; max-width: 80%; 
+            width: fit-content; word-break: break-word; align-self: flex-end; line-height: 1.5; font-size: 15px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .msg-sys { text-align: center; font-size: 11px; color: #7a7a7a; margin: 16px 0; }
+
+        /* 时间轴与地图样式 */
+        .timeline-track { position: relative; height: 4px; background: #333; border-radius: 2px; margin: 40px 0; }
+        .timeline-progress { position: absolute; height: 100%; background: linear-gradient(90deg, #f59e0b, #dc2626); border-radius: 2px; transition: width 0.3s ease; }
+        .timeline-node { position: absolute; top: -6px; width: 16px; height: 16px; background: #262626; border: 2px solid #dc2626; border-radius: 50%; cursor: pointer; transition: all 0.3s; transform: translateX(-50%); }
+        .timeline-node.active { background: #dc2626; box-shadow: 0 0 10px rgba(220, 38, 38, 0.8); scale: 1.2;}
+        .timeline-label { position: absolute; top: -35px; transform: translateX(-50%); text-align: center; cursor: pointer; color: #9ca3af; font-size: 14px; font-weight: bold;}
+        .timeline-label:hover { color: #fff; }
+        .glass-panel { background: rgba(23, 23, 23, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ================= 网页一：全屏沉浸式聊天模拟 ================= -->
+    <section id="page-chat" class="w-screen h-screen flex flex-col bg-[#111216] fixed inset-0 z-50">
+        
+        <!-- 1. 顶部导航栏 -->
+        <header class="bg-[#1b1c20] shrink-0 pt-2 pb-2">
+            <!-- 状态栏区 -->
+            <div class="flex justify-between items-center px-4 py-2">
+                <div class="flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-chevron-left text-xl text-gray-300"></i>
+                    <span class="bg-gray-700/50 text-gray-300 px-2 py-0.5 rounded-full text-[10px] ml-1">99+</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="font-bold text-white text-[17px] tracking-wide">李经理</span>
+                    <span class="text-[10px] text-[#00c25f] mt-0.5">刚刚活跃 (知名传媒公司)</span>
+                </div>
+                <div class="flex items-center gap-4 text-gray-300">
+                    <i class="fa-solid fa-ellipsis text-xl cursor-pointer"></i>
+                </div>
+            </div>
+            
+            <!-- 2. 功能操作区 -->
+            <div class="flex justify-around items-center px-4 py-3 border-b border-[#24252a]">
+                <div class="flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-10 h-10 rounded-full bg-[#24252a] flex items-center justify-center text-[#ff6b22] text-lg"><i class="fa-solid fa-mobile-screen"></i></div>
+                    <span class="text-[10px] text-gray-400">换电话</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-10 h-10 rounded-full bg-[#24252a] flex items-center justify-center text-[#00c25f] text-lg"><i class="fa-regular fa-comment"></i></div>
+                    <span class="text-[10px] text-gray-400">换微信</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-10 h-10 rounded-full bg-[#24252a] flex items-center justify-center text-[#00bebd] text-lg"><i class="fa-regular fa-file-lines"></i></div>
+                    <span class="text-[10px] text-gray-400">发简历</span>
+                </div>
+                <div class="flex flex-col items-center gap-1 cursor-pointer">
+                    <div class="w-10 h-10 rounded-full bg-[#24252a] flex items-center justify-center text-[#ff4d4f] text-lg"><i class="fa-solid fa-xmark"></i></div>
+                    <span class="text-[10px] text-gray-400">不感兴趣</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 3. 聊天记录区 -->
+        <main id="chat-container" class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col relative">
+            <div class="msg-sys">4月5日 18:39</div>
+            
+            <!-- PK 竞争卡片 -->
+            <div class="w-full bg-[#1b2131] rounded-2xl p-4 mb-4 border border-[#2a344d]">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center text-white"><i class="fa-solid fa-chart-pie"></i></div>
+                    <span class="font-bold text-white text-[15px]">你与该职位竞争者PK情况</span>
+                </div>
+                <p class="text-[13px] text-gray-400 mb-4 ml-11">共 97 人投递，你超过 80% 竞争者</p>
+                <button class="w-full bg-[#232b40] hover:bg-[#2a344d] text-[#6b9cff] text-[13px] py-2.5 rounded-xl font-medium transition">查看详细分析</button>
+            </div>
+
+            <!-- 用户发送简历 -->
+            <div class="flex flex-col items-end gap-1 mb-2 w-full">
+                <div class="msg-me">这是我的简历，您看看</div>
+                <div class="text-[10px] text-gray-500 mr-2">已读</div>
+            </div>
+            <div class="msg-sys !my-2">附件简历请求已发送</div>
+
+            <!-- 简历文件卡片 -->
+            <div class="flex justify-end w-full mb-3">
+                <div class="w-[75%] bg-[#182827] rounded-2xl p-3 border border-[#233a38]">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-[#00bebd] rounded-lg flex items-center justify-center text-white text-xl"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div class="text-[15px] text-gray-200 font-medium">我的个人简历.pdf</div>
+                    </div>
+                    <button class="w-full bg-[#1f3533] text-[#00bebd] text-[13px] py-2 rounded-xl">点击预览附件简历</button>
+                </div>
+            </div>
+
+            <div class="msg-sys !my-1">对方已同意，您的附件简历已发送给对方</div>
+            <div class="msg-sys !my-1 !text-[#00bebd]">提前准备心不慌，来AI面试提前演练 ></div>
+            <div class="msg-sys !mb-6">对方已查看了您的附件简历</div>
+
+            <!-- JS 动态注入的聊天内容将跟在这里 -->
+        </main>
+
+        <!-- 4. 底部输入与操作区 -->
+        <footer class="bg-[#1b1c20] shrink-0 border-t border-[#24252a] relative pb-safe">
+            <!-- 正在输入提示 -->
+            <div id="typing-indicator" class="absolute -top-8 left-4 text-gray-500 text-xs italic hidden items-center gap-1.5 px-3 py-1 bg-[#1b1c20] rounded-t-lg">
+                对方正在输入 <i class="fa-solid fa-circle text-[6px] animate-bounce text-[#00bebd]"></i><i class="fa-solid fa-circle text-[6px] animate-bounce text-[#00bebd]" style="animation-delay: 0.1s"></i><i class="fa-solid fa-circle text-[6px] animate-bounce text-[#00bebd]" style="animation-delay: 0.2s"></i>
+            </div>
+
+            <!-- 动态选项注入区 -->
+            <div id="chat-actions" class="p-3 flex flex-col gap-2.5 empty:hidden">
+                <button onclick="startChat()" class="w-full bg-[#00bebd] hover:bg-[#00a8a7] text-white font-bold py-3.5 rounded-xl transition-colors text-[15px] shadow-lg">
+                    开始沟通 (模拟互动)
+                </button>
+            </div>
+
+            <!-- 伪装的底部输入框 -->
+            <div class="h-[60px] flex items-center px-4 gap-3">
+                <div class="w-[28px] h-[28px] rounded-full bg-[#00bebd] flex items-center justify-center text-white text-[11px] font-bold shrink-0">常</div>
+                <div class="flex-1 h-[36px] bg-[#24252a] rounded-full px-4 text-[13px] text-gray-500 flex items-center">回复消息</div>
+                <i class="fa-regular fa-face-smile text-[26px] text-gray-400 shrink-0"></i>
+                <i class="fa-solid fa-circle-plus text-[26px] text-gray-400 shrink-0"></i>
+            </div>
+        </footer>
+    </section>
+
+
+    <!-- ================= 网页二：警示与拆解分析 (初始隐藏) ================= -->
+    <div id="page-content" class="hidden relative z-0 bg-[#0a0a0a]">
+        
+        <!-- 红色警示首屏 -->
+        <section class="min-h-screen bg-[#dc2626] flex flex-col items-center justify-center text-white px-6 text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjEpIi8+PC9zdmc+')] opacity-30"></div>
+            
+            <i class="fa-solid fa-triangle-exclamation text-[100px] mb-8 animate-glitch drop-shadow-2xl z-10 text-yellow-300"></i>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-widest z-10 drop-shadow-lg">陷阱已触发</h1>
+            <div class="w-24 h-1 bg-white mb-8 z-10"></div>
+            <p class="text-2xl md:text-3xl font-bold mb-6 z-10">恭喜你，获得了一份假Offer，<br class="md:hidden">以及几万元的真实债务。</p>
+            <p class="text-lg md:text-xl opacity-90 max-w-3xl leading-relaxed z-10 font-light">
+                这不是危言耸听，也不是你不够谨慎。<br>
+                而是一场专门针对应届生求职焦虑的、被精心设计成标准商业流程的<strong class="font-bold underline decoration-wavy decoration-white/50">精准猎杀</strong>。
+            </p>
+            
+            <button onclick="document.getElementById('section-analysis').scrollIntoView({behavior: 'smooth'})" class="mt-16 bg-black text-white px-10 py-5 rounded-full font-bold hover:bg-gray-900 transition flex items-center gap-3 shadow-2xl z-10 text-lg hover:-translate-y-1">
+                揭开套路真相 <i class="fa-solid fa-arrow-down animate-bounce"></i>
+            </button>
+        </section>
+
+        <!-- 套路拆解 -->
+        <section id="section-analysis" class="min-h-screen pt-24 pb-24 px-4 md:px-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-20">
+                    <h2 class="text-3xl md:text-5xl font-bold text-white mb-6">为什么明知有坑，还是掉进去了？</h2>
+                    <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto">“找工作还要自己掏钱？”<br>问题不在于受害者傻，而在于这套骗局足够真实。</p>
+                </div>
+
+                <div class="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-gray-800 before:via-gray-600 before:to-gray-800">
+                    <!-- 拆解步骤 1-7 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-[#00bebd] group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">1</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-[#00bebd]/50 transition-colors">
+                            <h3 class="text-2xl font-bold text-white mb-3">精准投放，制造诱惑</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">通过正规招聘平台发布对口岗位，薪资高于行业均值。就像你刚才经历的，你进入的是一个<strong class="text-gray-200">看似完全正常</strong>的招聘流程。</p>
+                        </div>
+                    </div>
+                    <!-- 步骤2 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-[#00bebd] group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">2</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-[#00bebd]/50 transition-colors">
+                            <h3 class="text-2xl font-bold text-white mb-3">正规面试，降低警惕</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">设计两到三轮“专业面试”，营造公司认真筛选人才的假象，并在过程中故意挑剔你的不足，为下一步打压埋下伏笔。</p>
+                        </div>
+                    </div>
+                    <!-- 步骤3 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-yellow-500 group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">3</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-yellow-500/50 transition-colors">
+                            <h3 class="text-2xl font-bold text-yellow-500 mb-3">打压自信，制造焦虑</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">“你基础可以，但缺实战经验。直接上岗有风险...” 巧妙利用毕业生的求职焦虑，让你产生<strong class="text-gray-200">自我怀疑</strong>，成为关键心理突破口。</p>
+                        </div>
+                    </div>
+                    <!-- 步骤4 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-red-500 group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">4</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-red-500/50 transition-colors">
+                            <h3 class="text-2xl font-bold text-red-500 mb-3">抛出方案：培训即上岗</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">顺势把“付费培训”包装成通往高薪工作的必经之路。你的心理防线从“要不要花钱”变成了<strong class="text-white">“我要不要放弃这个难得的入职机会？”</strong></p>
+                        </div>
+                    </div>
+                    <!-- 步骤5 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-red-500 group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">5</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-red-500/50 transition-colors">
+                            <h3 class="text-2xl font-bold text-red-500 mb-3">弱化风险，指导贷款</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">不提“高额贷款”，只说“教育分期，前半年每月只还几百”。手把手教你改身份信息、填软件，<strong class="text-white">极短时间内完成不可逆操作</strong>。</p>
+                        </div>
+                    </div>
+                    <!-- 步骤6 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-gray-500 group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">6</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-gray-500 transition-colors">
+                            <h3 class="text-2xl font-bold text-white mb-3">证据闭环，封堵退路</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">要求签协议、录“自愿参加培训”视频。让整个吸血过程在形式上合法化，一旦纠纷，便能主张是<strong class="text-gray-200">合同纠纷而非诈骗</strong>。</p>
+                        </div>
+                    </div>
+                    <!-- 步骤7 -->
+                    <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full border-4 border-[#0a0a0a] bg-gray-800 text-gray-400 group-hover:bg-gray-500 group-hover:text-white font-black text-xl shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-lg transition-colors z-10">7</div>
+                        <div class="w-[calc(100%-5rem)] md:w-[calc(50%-3rem)] p-6 md:p-8 rounded-3xl glass-panel group-hover:border-gray-500 transition-colors">
+                            <h3 class="text-2xl font-bold text-gray-300 mb-3">承诺落空，人财两空</h3>
+                            <p class="text-gray-400 text-base leading-relaxed">培训结束，所谓的工作消失。要求退款时以“课程已完成，不符合约定”拒绝，债务已牢牢绑定在受害者身上。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 数据实证 (地图与时间轴) - 强制左右排版 ================= -->
+        <section id="section-data" class="bg-[#111] border-t border-gray-800 pt-20 pb-20 px-4 md:px-8">
+            <div class="max-w-[1400px] mx-auto">
+                <div class="mb-12 text-center md:text-left">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 flex items-center justify-center md:justify-start gap-3">
+                        <i class="fa-solid fa-location-dot text-[#dc2626]"></i> 蔓延的黑产：2021-2025
+                    </h2>
+                    <p class="text-gray-400 text-lg max-w-3xl">据四川省消委会数据，仅配音培训贷一类投诉就已涉及全国31个省市。<br>地图所标注仅为公开报道的冰山一角。拖动时间轴，查看曝光案例演变。</p>
+                </div>
+
+                <!-- 时间轴 -->
+                <div class="mb-16 px-6 md:px-12 max-w-5xl">
+                    <div class="timeline-track" id="timeline-track">
+                        <div class="timeline-progress" id="timeline-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 地图与面板 (md:flex-row 强制在中等及以上屏幕进行左右分栏) -->
+                <div class="flex flex-col md:flex-row gap-6 lg:gap-8 h-auto md:h-[600px]">
+                    
+                    <!-- 左侧：地图容器 (占 60% 宽度) -->
+                    <div class="w-full md:w-[60%] lg:w-[65%] h-[400px] md:h-full bg-[#1a1a1a] rounded-3xl border border-gray-800 relative overflow-hidden shadow-2xl" id="map-container">
+                        <div class="absolute inset-0 flex items-center justify-center text-gray-500 z-0 bg-[#1a1a1a]" id="map-loading">
+                            <i class="fa-solid fa-circle-notch fa-spin text-3xl mr-3 text-[#00bebd]"></i> 正在加载高精度地图数据...
+                        </div>
+                    </div>
+
+                    <!-- 右侧：侧边面板 (占 40% 宽度，高度与地图齐平，内部滚动) -->
+                    <div class="w-full md:w-[40%] lg:w-[35%] h-[500px] md:h-full flex flex-col bg-[#171717] p-6 md:p-8 rounded-3xl border border-gray-800 shadow-2xl">
+                        <!-- 面板头部固定 -->
+                        <div class="mb-6 border-b border-gray-800 pb-6 shrink-0">
+                            <h1 class="text-6xl md:text-7xl font-black text-[#dc2626] mb-2" id="panel-year">2021</h1>
+                            <p class="text-gray-300 text-lg font-medium" id="panel-desc">澎湃新闻首次大规模报道</p>
+                            <span class="inline-block mt-3 px-3 py-1 bg-yellow-500/20 text-yellow-500 text-sm rounded-full font-bold" id="panel-stats"></span>
+                        </div>
+                        
+                        <!-- 案例列表 (自动滚动) -->
+                        <div class="flex-1 overflow-y-auto no-scrollbar space-y-4 pr-2" id="case-list">
+                            <!-- JS 动态注入案例卡片 -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- AI互动测试 -->
+        <section id="section-test" class="py-24 border-t border-gray-800 px-4">
+            <div class="max-w-3xl mx-auto bg-[#171717] rounded-[2.5rem] p-8 md:p-16 border border-gray-800 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#00bebd] via-blue-500 to-purple-600"></div>
+                
+                <div class="text-center mb-12">
+                    <i class="fa-solid fa-robot text-6xl text-[#00bebd] mb-6"></i>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">AI 简历防骗检测仪</h2>
+                    <p class="text-gray-400 text-lg">在求职中识别陷阱，记住5条核心原则。<br>来测测你现在的防骗意识等级。</p>
+                </div>
+
+                <div id="quiz-container" class="min-h-[300px] flex flex-col justify-center">
+                    <button onclick="startQuiz()" class="mx-auto bg-[#00bebd] hover:bg-[#00a8a7] text-white font-bold py-4 px-12 rounded-full transition-colors text-lg shadow-lg hover:shadow-[#00bebd]/30">
+                        开始防骗测试
+                    </button>
+                </div>
+            </div>
+            
+            <footer class="mt-24 text-center text-gray-600 text-sm">
+                资料来源：教育部预警、国家金融监管总局、各大媒体公开报道。<br>
+                <span class="mt-2 block font-bold tracking-widest opacity-50">愿天下无诈，祝前程似锦。</span>
+            </footer>
+        </section>
+    </div>
+
+    <!-- ================= JavaScript 逻辑 ================= -->
+    <script>
+        // --- 通用工具 ---
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        // --- 模块1：BOSS 直聘沉浸式聊天引擎 ---
+        const chatData = [
+            { type: 'hr', text: '收到。' },
+            { type: 'hr', text: '看了简历，我们这边的岗位要求你基本符合，不知道你方不方便聊一聊呢？' },
+            { type: 'action', options: ['听起来不错，我有兴趣', '薪资这么高？我没经验能行吗？'] },
+            { type: 'hr', text: '我们正在招【零经验短视频剪辑】，无责底薪8000+提成。没经验完全没关系，我们看重的是年轻人的学习能力。' },
+            { type: 'hr', text: '下午安排个线上面试怎么样？总监亲自面，过一遍流程。' },
+            { type: 'action', options: ['好的，随时可以', '麻烦发一下具体要求'] },
+            { type: 'sys', text: '—— 2小时后 面试结束 ——' },
+            { type: 'hr', text: '刚才面试官反馈了，你的基础还可以，态度也不错。' },
+            { type: 'hr', text: '但是！现在岗位竞争激烈，你缺乏实战项目的经验。如果直接上岗，公司风险比较大，你也很难拿高薪。' },
+            { type: 'action', options: ['那我是不是没机会了？', '确实，我实操比较少...'] },
+            { type: 'hr', text: '别灰心！你的情况要是能再系统提升一下，拿好offer绝对没问题。' },
+            { type: 'hr', text: '公司内部刚好有个岗前实训名额，你跟着总监学1个月，【培训完直接入职】，保底薪资不变。很多人都是这样进来的。' },
+            { type: 'action', options: ['培训需要交钱吗？', '这太好了！怎么参加？'] },
+            { type: 'hr', text: '实训是有成本的，费用是23800元。' },
+            { type: 'hr', text: '不过你放心！我们和平台有合作【教育分期】。前6个月每个月只用还几百块，等你正式入职了，用工资还款，毫无压力。' },
+            { type: 'hr', text: '名额就剩最后1个了，你把身份证发我，我手把手教你在APP上申请。' },
+            { type: 'action', options: ['好的，我现在就去弄贷款', '好的，我马上填信息'] } 
+        ];
+
+        const chatContainer = document.getElementById('chat-container');
+        const chatActions = document.getElementById('chat-actions');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        async function startChat() {
+            chatActions.innerHTML = ''; 
+            await sleep(500);
+            playChatSequence(0); 
+        }
+
+        async function playChatSequence(startIndex) {
+            for (let i = startIndex; i < chatData.length; i++) {
+                const msg = chatData[i];
+                
+                if (msg.type === 'action') {
+                    renderActions(msg.options, i + 1);
+                    break; // 暂停，等待用户点击
+                } 
+                else if (msg.type === 'sys') {
+                    appendMessage('sys', msg.text);
+                    await sleep(1000);
+                }
+                else if (msg.type === 'hr') {
+                    typingIndicator.style.display = 'flex';
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                    
+                    // 根据字数模拟真实打字时间
+                    const typeDelay = 800 + (msg.text.length * 30) + (Math.random() * 500);
+                    await sleep(typeDelay);
+                    
+                    typingIndicator.style.display = 'none';
+                    appendMessage('hr', msg.text);
+                    await sleep(400); 
+                }
+            }
+        }
+
+        function appendMessage(sender, text) {
+            const wrapper = document.createElement('div');
+            
+            if (sender === 'sys') {
+                wrapper.className = 'msg-sys animate-bubble';
+                wrapper.innerText = text;
+            } else if (sender === 'hr') {
+                wrapper.className = 'flex flex-col items-start gap-1 w-full mt-3 animate-bubble';
+                wrapper.innerHTML = `<div class="msg-hr">${text}</div>`;
+            } else if (sender === 'me') {
+                wrapper.className = 'flex flex-col items-end gap-1 w-full mt-3 animate-bubble';
+                wrapper.innerHTML = `<div class="msg-me">${text}</div><div class="text-[10px] text-gray-500 mr-2">已读</div>`;
+            }
+
+            chatContainer.appendChild(wrapper);
+            requestAnimationFrame(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        }
+
+        function renderActions(options, nextIndex) {
+            chatActions.innerHTML = '';
+            const isFinalTrap = (nextIndex >= chatData.length);
+
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'flex flex-row gap-3 w-full';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                if (isFinalTrap) {
+                    btn.className = 'flex-1 bg-red-900/30 hover:bg-red-800 text-red-400 hover:text-white font-medium py-3 px-2 rounded-xl border border-red-800 transition text-[14px] leading-tight';
+                } else {
+                    btn.className = 'flex-1 bg-[#2b2e36] hover:bg-[#363a45] text-gray-200 font-medium py-3 px-2 rounded-xl border border-[#3b3f4a] transition text-[14px] leading-tight';
+                }
+                btn.innerText = opt;
+                btn.onclick = async () => {
+                    chatActions.innerHTML = ''; 
+                    appendMessage('me', opt);   
+                    await sleep(600);           
+                    
+                    if (isFinalTrap) {
+                        triggerTrap();          
+                    } else {
+                        playChatSequence(nextIndex); 
+                    }
+                };
+                rowDiv.appendChild(btn);
+            });
+            
+            chatActions.appendChild(rowDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function triggerTrap() {
+            const chatPage = document.getElementById('page-chat');
+            const contentPage = document.getElementById('page-content');
+            
+            chatPage.style.transition = 'opacity 0.6s ease';
+            chatPage.style.opacity = '0';
+            
+            setTimeout(() => {
+                chatPage.style.display = 'none';
+                contentPage.classList.remove('hidden');
+                window.scrollTo(0, 0); 
+                // 页面切换后再强制渲染一次地图，避免初始化时容器尺寸计算错误
+                if (myChart) myChart.resize();
+            }, 600);
+        }
+
+        // --- 模块2：稳定版地图与时间轴逻辑 ---
+        const years = [2021, 2022, 2023, 2024, 2025];
+        const timelineData = {
+            2021: { desc: '澎湃新闻首次大规模报道培训贷骗局', count: 1 },
+            2022: { desc: '骗局持续蔓延，受害者多选择沉默，媒体报道相对稀少', count: 0 },
+            2023: { desc: '教育部发布第1号预警，官方定性"呈上升态势"', count: 3 },
+            2024: { desc: '国家金融监管总局发布风险提示', count: 0 },
+            2025: { desc: '人社部通报，消委会警示，多地集中曝光', count: 4 }
+        };
+
+        const caseData = [
+            { year: 2021, city: '济南', prov: '山东', victim: '刘磊', amount: '¥23,800', desc: '应聘游戏建模师被诱导贷款，要求退款遭反索赔。', coords: [117.0, 36.65] },
+            { year: 2023, city: '合肥', prov: '安徽', victim: '周娜(大一)', amount: '331元×12期', desc: '被PS机构诱导填写身份证，全程称"教育分期"。', coords: [117.28, 31.86] },
+            { year: 2023, city: '广州', prov: '广东', victim: '林茜(大学生)', amount: '未披露', desc: '被"边学边赚钱"广告吸引，每月生活费不足千元仍被套路。', coords: [113.28, 23.12] },
+            { year: 2023, city: '南昌', prov: '江西', victim: '张晓文(大一)', amount: '¥5,860', desc: '线上配音课诱导分期，退款须缴2023元违约金。', coords: [115.89, 28.67] },
+            { year: 2025, city: '成都', prov: '四川', victim: '14名大学生', amount: '共92万元', desc: '零基础包接单广告诱导，涉事公司列入异常名录。', coords: [104.06, 30.67] },
+            { year: 2025, city: '武汉', prov: '湖北', victim: '小周(在校生)', amount: '¥29,800', desc: 'BOSS直聘应聘被告知能力不足，贷款直入机构账户。', coords: [114.3, 30.59] },
+            { year: 2025, city: '青岛', prov: '山东', victim: '李岩&张丽', amount: '约¥21,000', desc: '录制"自愿培训"视频封堵退路，定性诈骗难。', coords: [120.33, 36.07] },
+            { year: 2025, city: '西安', prov: '陕西', victim: '王浩', amount: '¥23,800', desc: '转行遭遇招转培，绑定银行卡后被直接贷款划走。', coords: [108.94, 34.26] }
+        ];
+
+        let myChart = null;
+        let currentYear = 2025; 
+
+        function initTimeline() {
+            const track = document.getElementById('timeline-track');
+            years.forEach((year, index) => {
+                const percent = (index / (years.length - 1)) * 100;
+                
+                const label = document.createElement('div');
+                label.className = 'timeline-label';
+                label.style.left = `${percent}%`;
+                label.innerText = year;
+                label.onclick = () => selectYear(year);
+                track.appendChild(label);
+
+                const node = document.createElement('div');
+                node.className = `timeline-node ${year === currentYear ? 'active' : ''}`;
+                node.style.left = `${percent}%`;
+                node.id = `node-${year}`;
+                node.onclick = () => selectYear(year);
+                track.appendChild(node);
+            });
+            updateTimelineUI();
+        }
+
+        function selectYear(year) {
+            currentYear = year;
+            updateTimelineUI();
+            updatePanel();
+            updateMap();
+        }
+
+        function updateTimelineUI() {
+            const index = years.indexOf(currentYear);
+            const percent = (index / (years.length - 1)) * 100;
+            document.getElementById('timeline-progress').style.width = `${percent}%`;
+            
+            years.forEach(y => {
+                const node = document.getElementById(`node-${y}`);
+                if(node) {
+                    if (y === currentYear) node.classList.add('active');
+                    else node.classList.remove('active');
+                }
+            });
+        }
+
+        function updatePanel() {
+            document.getElementById('panel-year').innerText = currentYear;
+            document.getElementById('panel-desc').innerText = timelineData[currentYear].desc;
+            const count = timelineData[currentYear].count;
+            document.getElementById('panel-stats').innerText = count > 0 ? `当年通报城市新增 ${count} 个` : '受害者多沉默，数据出现真空期';
+
+            const listContainer = document.getElementById('case-list');
+            listContainer.innerHTML = '';
+            
+            const activeCases = caseData.filter(c => c.year === currentYear);
+            
+            if (activeCases.length === 0) {
+                listContainer.innerHTML = '<div class="p-6 border border-gray-800 rounded-2xl text-gray-500 text-center italic mt-4 bg-[#111]">问题仍在暗处蔓延，等待下一次爆发...</div>';
+            } else {
+                activeCases.forEach(c => {
+                    const card = document.createElement('div');
+                    card.className = 'p-5 border border-gray-800 bg-[#111] rounded-2xl cursor-default group';
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="font-bold text-white text-lg"><i class="fa-solid fa-location-arrow text-sm mr-1"></i> ${c.prov} · ${c.city}</h4>
+                            <span class="text-[#dc2626] font-mono font-bold bg-[#dc2626]/10 px-2 py-1 rounded whitespace-nowrap ml-2">${c.amount}</span>
+                        </div>
+                        <p class="text-sm text-gray-400 mb-2 font-medium">受害者：${c.victim}</p>
+                        <p class="text-sm text-gray-500 leading-relaxed">${c.desc}</p>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            }
+        }
+
+        async function initMap() {
+            const loadingTip = document.getElementById('map-loading');
+            
+            try {
+                // 1. 确保 ECharts 核心库已加载完毕
+                let retries = 0;
+                while (typeof echarts === 'undefined' && retries < 50) {
+                    await sleep(100);
+                    retries++;
+                }
+                
+                if (typeof echarts === 'undefined') {
+                    throw new Error("ECharts is not Loaded");
+                }
+
+                // 2. 通过阿里云官方 DataV 接口动态拉取中国地图 GeoJSON 数据 (极为稳定，规避了中国地图 js 文件的 CDN 拦截问题)
+                const response = await fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+                if (!response.ok) {
+                    throw new Error("地图数据请求失败");
+                }
+                const geoJson = await response.json();
+                
+                // 3. 注册地图数据到 ECharts
+                echarts.registerMap('china', geoJson);
+
+                // 4. 初始化地图实例
+                loadingTip.style.display = 'none';
+                myChart = echarts.init(document.getElementById('map-container'));
+                
+                window.addEventListener('resize', () => {
+                    if (myChart) myChart.resize();
+                });
+                
+                updateMap();
+
+            } catch (error) {
+                console.error(error.message);
+                loadingTip.innerHTML = "<span class='text-red-500'><i class='fa-solid fa-circle-xmark'></i> 核心资源加载失败，请检查网络或刷新页面重试。</span>";
+            }
+        }
+
+        function updateMap() {
+            if (!myChart) return;
+
+            const mapData = caseData.filter(c => c.year <= currentYear).map(c => {
+                return {
+                    name: c.city,
+                    value: [...c.coords, c.amount, c.victim, c.desc],
+                    isNew: c.year === currentYear
+                };
+            });
+
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(10, 10, 10, 0.95)',
+                    borderColor: '#dc2626',
+                    padding: 15,
+                    textStyle: { color: '#e5e5e5' },
+                    formatter: function (params) {
+                        const d = params.data;
+                        if(!d) return '';
+                        return `
+                            <div style="font-size:16px; font-weight:bold; border-bottom:1px solid #333; padding-bottom:8px; margin-bottom:8px;">
+                                ${d.name} <span style="color:#dc2626;float:right;margin-left:15px;font-family:monospace">${d.value[2]}</span>
+                            </div>
+                            <div style="font-size:13px; color:#9ca3af; margin-bottom:5px;">👤 ${d.value[3]}</div>
+                            <div style="font-size:13px; max-width:220px; white-space:normal; line-height:1.5;">${d.value[4]}</div>
+                        `;
+                    }
+                },
+                geo: {
+                    map: 'china',
+                    roam: false,
+                    zoom: 1.2,
+                    label: { emphasis: { show: false } },
+                    itemStyle: {
+                        normal: { areaColor: '#262626', borderColor: '#404040' },
+                        emphasis: { areaColor: '#333' }
+                    }
+                },
+                series: [
+                    {
+                        name: '历史留存',
+                        type: 'scatter',
+                        coordinateSystem: 'geo',
+                        data: mapData.filter(d => !d.isNew),
+                        symbolSize: 8,
+                        itemStyle: { color: '#6b7280' }
+                    },
+                    {
+                        name: '当年爆发',
+                        type: 'effectScatter',
+                        coordinateSystem: 'geo',
+                        data: mapData.filter(d => d.isNew),
+                        symbolSize: 14,
+                        showEffectOn: 'render',
+                        rippleEffect: { brushType: 'stroke', scale: 5 },
+                        itemStyle: { color: '#dc2626', shadowBlur: 15, shadowColor: '#dc2626' },
+                        zlevel: 1
+                    }
+                ]
+            };
+            myChart.setOption(option);
+        }
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initTimeline();
+            selectYear(2021); 
+            initMap();
+        });
+
+
+        // --- 模块4：AI 测试逻辑 ---
+        const quizQuestions = [
+            {
+                q: "面试中，HR对你说：'这份工作不需要经验，底薪8000。但入职前你需要先交费参加我们的内部定向实训。'",
+                options: [{ text: "听起来像个机会，当做自我投资", score: 0 }, { text: "直接拉黑，正规用工关系绝不先收钱", score: 1 }],
+                principle: "【原则一】凡是要求“先交钱再上岗”，必须高度警惕。正规企业的岗前培训都是免费且带薪的。"
+            },
+            {
+                q: "当谈到高额培训费时，面试官拿过你的手机说：'学费不用担心，我教你下载这个教育APP，每个月只用还300，以后用工资抵扣就行。'",
+                options: [{ text: "立刻拿回手机，中止流程并离开", score: 1 }, { text: "跟着他的指导填写身份信息", score: 0 }],
+                principle: "【原则四】谨慎对待“引导式贷款操作”。一旦你在他们指导下借款，资金会直接流入机构账户，而债务完全由你个人承担！"
+            },
+            {
+                q: "对方不断催促你：'这是最后1个内部转正名额了，很多同学抢着要，今天签合同才能保留。机会很难得！'",
+                options: [{ text: "不能错过机会，先签了再说", score: 0 }, { text: "说自己需要和家人商量，冷静一天再回复", score: 1 }],
+                principle: "【原则五】给自己“延迟决策”的空间。骗局往往依赖短时间高压环境促成签约，冷静一天，你会发现到处都是破绽。"
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let totalScore = 0;
+        const quizContainer = document.getElementById('quiz-container');
+
+        function startQuiz() {
+            currentQuizIdx = 0;
+            totalScore = 0;
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            if (currentQuizIdx >= quizQuestions.length) {
+                showQuizResult();
+                return;
+            }
+
+            const q = quizQuestions[currentQuizIdx];
+            let html = `
+                <div class="animate-bubble text-left w-full">
+                    <span class="inline-block bg-blue-900/50 text-[#00bebd] font-bold px-3 py-1 rounded-full text-sm mb-4">场景 ${currentQuizIdx + 1} / ${quizQuestions.length}</span>
+                    <h3 class="text-xl md:text-2xl text-white font-bold mb-8 leading-relaxed">${q.q}</h3>
+                    <div class="space-y-4">
+            `;
+            q.options.forEach((opt) => {
+                html += `<button onclick="handleAnswer(${opt.score}, '${q.principle}')" class="w-full text-left p-5 rounded-2xl border border-gray-700 bg-gray-800 hover:bg-gray-700 transition text-gray-200 text-lg font-medium">${opt.text}</button>`;
+            });
+            html += `</div></div>`;
+            quizContainer.innerHTML = html;
+        }
+
+        function handleAnswer(score, principle) {
+            totalScore += score;
+            quizContainer.innerHTML = `
+                <div class="animate-bubble text-left w-full">
+                    <div class="mb-8 p-6 md:p-8 rounded-2xl ${score > 0 ? 'bg-green-900/20 border border-green-800' : 'bg-red-900/20 border border-red-800'}">
+                        <h4 class="font-black text-2xl mb-3 ${score > 0 ? 'text-green-500' : 'text-red-500'}">
+                            ${score > 0 ? '<i class="fa-solid fa-circle-check mr-2"></i> 判断正确' : '<i class="fa-solid fa-triangle-exclamation mr-2"></i> 危险操作！'}
+                        </h4>
+                        <p class="text-base md:text-lg leading-relaxed text-gray-300">${principle}</p>
+                    </div>
+                    <button onclick="nextQuestion()" class="bg-[#00bebd] hover:bg-[#00a8a7] text-white font-bold py-4 px-12 rounded-full transition-colors mx-auto block text-lg shadow-lg">下一题</button>
+                </div>
+            `;
+        }
+
+        function nextQuestion() {
+            currentQuizIdx++;
+            renderQuiz();
+        }
+
+        function showQuizResult() {
+            let level, color, desc;
+            if (totalScore === 3) {
+                level = "防骗大师"; color = "text-green-500"; 
+                desc = "极高的警惕性！你能一眼看穿大部分包装华丽的求职陷阱。保持清醒，真正的Offer在等你。";
+            } else if (totalScore === 2) {
+                level = "容易动摇"; color = "text-yellow-500"; 
+                desc = "具备一定的防范意识，但在高薪诱惑和HR的话术施压时容易产生动摇。切记：工作未开始先交钱，就是耍流氓。";
+            } else {
+                level = "极易被割"; color = "text-[#dc2626]"; 
+                desc = "危险警告！你目前的认知正是“培训贷”机构最喜欢的完美猎物。请务必重新阅读上方的【套路拆解】。";
+            }
+            quizContainer.innerHTML = `
+                <div class="animate-bubble text-center">
+                    <h3 class="text-3xl font-bold text-white mb-4">测试结果鉴定为：<br><span class="${color} text-5xl mt-4 inline-block font-black tracking-widest">${level}</span></h3>
+                    <p class="text-gray-400 text-lg mb-10 max-w-lg mx-auto leading-relaxed">${desc}</p>
+                    <button onclick="startQuiz()" class="text-gray-500 hover:text-white underline text-base transition">重新测试一次</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
